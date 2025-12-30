@@ -3,30 +3,47 @@
 #include <algorithm>
 
 using namespace std;
-#define INF 99999999
 
-int cal_cost(int works[] , int start , int finish ,int s, int f){
-    int cost = 0;
-    for(int i=start;i<=finish;i++){
-        cost += works[i];
+long long solve() {
+    int n;
+    long long S;
+    
+    if (!(cin >> n >> S)) return -1;
+
+    vector<long long> t(n + 1), f(n + 1);
+    vector<long long> T(n + 1, 0), F(n + 1, 0);
+
+    // 输入每个作业的时间和费用系数，并计算前缀和
+    for (int i = 1; i <= n; ++i) {
+        cin >> t[i] >> f[i];
+        T[i] = T[i - 1] + t[i];
+        F[i] = F[i - 1] + f[i];
     }
-    cost = (cost + s) * f;
-    return cost;
+
+    vector<long long> dp(n + 1, 1e18); 
+    dp[0] = 0;
+
+    for (int i = 1; i <= n; ++i) {
+        for (int j = 0; j < i; ++j) {
+            // 状态转移方程
+            // S * (F[n] - F[j])：将本次启动对未来所有作业造成的费用提前计算
+            long long current_cost = dp[j] + S * (F[n] - F[j]) + T[i] * (F[i] - F[j]);
+            
+            if (current_cost < dp[i]) {
+                dp[i] = current_cost;
+            }
+        }
+    }
+
+    return dp[n];
 }
 
 int main() {
-    int n_works = 5;
-    int s_start = 5;
-    int f = 1;
-    int works[n_works] = {1,3,4,2,1};
-
-    int dp[n_works][n_works] = {INF};
-    dp[0][0] = cal_cost(works,0,0,s_start,f);
-
-    for(int i=1;i<n_works;i++){
-        for(int j=0;j<i;j++){
-            dp [i][j] = min(dp[i-1][j], dp[i][j]+cal_cost(works,j,i-1,s_start,f));
-        }
+    cout << "请输入作业数量n 和 启动时间S: " << endl;
+    long long result = solve();
+    if (result != -1) {
+        cout << "最小总费用为: " << result << endl;
     }
+
     return 0;
 }
